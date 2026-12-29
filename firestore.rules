@@ -1,0 +1,114 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidProject(data) {
+      return data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+        data.shareCode is string && data.shareCode.matches('^[A-Z0-9]{6}$') &&
+        data.type in ['QUIZ', 'SHOP'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+        data.description is string && data.description.size() <= 300 &&
+        data.themeKey in ['COBALT', 'EMERALD', 'AMBER', 'ROSE', 'SLATE', 'VIOLET'] &&
+        data.publicVisible is bool &&
+        data.playCount is int && data.playCount >= 0 &&
+        data.coverEmoji is string && data.coverEmoji.size() <= 16 &&
+        (!('coverImageData' in data) || (data.coverImageData is string && data.coverImageData.size() <= 250000)) &&
+        data.quizQuestions is list && data.quizQuestions.size() <= 30 &&
+          (data.quizQuestions.size() == 0 || data.quizQuestions[0] is map) &&
+        data.quizTimerSeconds is int && data.quizTimerSeconds >= 0 && data.quizTimerSeconds <= 180 &&
+        data.quizShuffle is bool &&
+        data.quizPointsPerCorrect is int && data.quizPointsPerCorrect >= 1 && data.quizPointsPerCorrect <= 1000 &&
+        data.shopCurrency is string && data.shopCurrency.size() >= 1 && data.shopCurrency.size() <= 16 &&
+        data.shopContact is string && data.shopContact.size() <= 80 &&
+        data.shopButtonLabel is string && data.shopButtonLabel.size() >= 1 && data.shopButtonLabel.size() <= 40 &&
+        data.shopProducts is list && data.shopProducts.size() <= 40 &&
+          (data.shopProducts.size() == 0 || data.shopProducts[0] is map) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /projects/{projectId} {
+      // Single-document read: owner or public project
+      allow get: if isSignedIn() && isValidId(projectId) && (
+        existing().ownerId == request.auth.uid ||
+        existing().publicVisible == true
+      );
+
+      // Query list: rules are not filters — client MUST filter by ownerId == uid OR publicVisible == true
+      allow list: if isSignedIn() && (
+        existing().ownerId == request.auth.uid ||
+        existing().publicVisible == true
+      );
+
+      // Create: strict schema, owner matches caller, initial playCount == 0, no extra fields (no 'id')
+      allow create: if isSignedIn() && isValidId(projectId) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().playCount == 0 &&
+        incoming().keys().hasAll([
+          'ownerId', 'authorName', 'shareCode', 'type', 'title', 'description',
+          'themeKey', 'publicVisible', 'playCount', 'coverEmoji',
+          'quizQuestions', 'quizTimerSeconds', 'quizShuffle', 'quizPointsPerCorrect',
+          'shopCurrency', 'shopContact', 'shopButtonLabel', 'shopProducts',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'ownerId', 'authorName', 'shareCode', 'type', 'title', 'description',
+          'themeKey', 'publicVisible', 'playCount', 'coverEmoji', 'coverImageData',
+          'quizQuestions', 'quizTimerSeconds', 'quizShuffle', 'quizPointsPerCorrect',
+          'shopCurrency', 'shopContact', 'shopButtonLabel', 'shopProducts',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidProject(incoming());
+
+      // Update: Action 1 = owner edits mutable fields; Action 2 = any signed-in user increments playCount by +1 on public project
+      allow update: if isSignedIn() && isValidId(projectId) && isValidProject(incoming()) && (
+        (
+          existing().ownerId == request.auth.uid &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().playCount == existing().playCount &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'authorName', 'shareCode', 'type', 'title', 'description',
+            'themeKey', 'publicVisible', 'coverEmoji', 'coverImageData',
+            'quizQuestions', 'quizTimerSeconds', 'quizShuffle', 'quizPointsPerCorrect',
+            'shopCurrency', 'shopContact', 'shopButtonLabel', 'shopProducts',
+            'updatedAt'
+          ])
+        ) ||
+        (
+          existing().publicVisible == true &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().playCount == existing().playCount + 1 &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['playCount'])
+        )
+      );
+
+      // Delete: owner only
+      allow delete: if isSignedIn() && isValidId(projectId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

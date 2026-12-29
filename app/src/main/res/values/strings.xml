@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">O\'yinMaker</string>
+    <string name="cd_auth_hero">O\'yinMaker konstruktori illyustratsiyasi</string>
+    <string name="cd_template_quiz">Viktorina shabloni</string>
+    <string name="cd_template_shop">Mini do\'kon shabloni</string>
+    <string name="cd_back">Orqaga</string>
+    <string name="cd_share">Ulashish</string>
+    <string name="cd_delete">O\'chirish</string>
+    <string name="cd_edit">Tahrirlash</string>
+    <string name="cd_play">Ochish</string>
+    <string name="cd_add">Qo\'shish</string>
+    <string name="cd_close">Yopish</string>
+    <string name="cd_cover_image">Loyiha muqova rasmi</string>
+    <string name="cd_sign_out">Chiqish</string>
+</resources>

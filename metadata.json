@@ -1,0 +1,6 @@
+{
+  "name": "O'yinMaker",
+  "description": "O'zbek tilidagi no-code konstruktor — Viktorina va Mini do'kon sahifalari yaratish va ulashish ilovasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

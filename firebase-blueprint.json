@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "Project": {
+      "title": "MakerProject",
+      "description": "A user-created no-code Quiz or Mini Shop project built with O'yinMaker.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the creator who owns this project."
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Display name of the creator."
+        },
+        "shareCode": {
+          "type": "string",
+          "description": "Six-character uppercase alphanumeric share code for opening inside O'yinMaker."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["QUIZ", "SHOP"],
+          "description": "Template type: QUIZ or SHOP."
+        },
+        "title": {
+          "type": "string",
+          "description": "Project title."
+        },
+        "description": {
+          "type": "string",
+          "description": "Short project summary."
+        },
+        "themeKey": {
+          "type": "string",
+          "enum": ["COBALT", "EMERALD", "AMBER", "ROSE", "SLATE", "VIOLET"],
+          "description": "Selected visual accent theme."
+        },
+        "publicVisible": {
+          "type": "boolean",
+          "description": "Whether the project is visible in Explore and openable via share code by others."
+        },
+        "playCount": {
+          "type": "integer",
+          "description": "Number of times friends or community users have opened this project."
+        },
+        "coverEmoji": {
+          "type": "string",
+          "description": "Optional short emoji symbol for the project card."
+        },
+        "coverImageData": {
+          "type": "string",
+          "description": "Optional compressed JPEG base64 Data URI for the cover image (omitted when absent)."
+        },
+        "quizQuestions": {
+          "type": "array",
+          "description": "Bounded list of up to 30 quiz question maps."
+        },
+        "quizTimerSeconds": {
+          "type": "integer",
+          "description": "Per-question timer in seconds (0 means unlimited)."
+        },
+        "quizShuffle": {
+          "type": "boolean",
+          "description": "Whether to shuffle questions on start."
+        },
+        "quizPointsPerCorrect": {
+          "type": "integer",
+          "description": "Points awarded per correct answer."
+        },
+        "shopCurrency": {
+          "type": "string",
+          "description": "Currency label for the mini shop (e.g. so'm, $, tanga)."
+        },
+        "shopContact": {
+          "type": "string",
+          "description": "Public Telegram handle or store contact string for orders."
+        },
+        "shopButtonLabel": {
+          "type": "string",
+          "description": "Custom label for the mini shop order button."
+        },
+        "shopProducts": {
+          "type": "array",
+          "description": "Bounded list of up to 40 product maps."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "ownerId",
+        "authorName",
+        "shareCode",
+        "type",
+        "title",
+        "description",
+        "themeKey",
+        "publicVisible",
+        "playCount",
+        "coverEmoji",
+        "quizQuestions",
+        "quizTimerSeconds",
+        "quizShuffle",
+        "quizPointsPerCorrect",
+        "shopCurrency",
+        "shopContact",
+        "shopButtonLabel",
+        "shopProducts",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/projects/{projectId}": {
+      "schema": {
+        "$ref": "#/entities/Project"
+      },
+      "description": "Published and draft user-created Quiz and Mini Shop projects."
+    }
+  }
+}
